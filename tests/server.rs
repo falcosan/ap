@@ -8,7 +8,7 @@ use axum::{
 use chrono::Datelike;
 use reqwest::{
     Client,
-    header::{CONTENT_ENCODING, CONTENT_TYPE, LOCATION, VARY},
+    header::{CACHE_CONTROL, CONTENT_ENCODING, CONTENT_TYPE, LOCATION, VARY},
     redirect::Policy,
 };
 use serde_json::{Value, json};
@@ -616,6 +616,7 @@ async fn static_files_are_served_compressed() {
         let response = app.get(path).await;
         assert_eq!(response.status(), StatusCode::OK, "{path}");
         assert_eq!(response.headers()[CONTENT_TYPE], content_type, "{path}");
+        assert_eq!(response.headers()[CACHE_CONTROL], "no-cache", "{path}");
     }
 
     let compressed = app.get_with("/", &[("accept-encoding", "br")]).await;
