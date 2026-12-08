@@ -1,10 +1,11 @@
-use crate::http::{
-    article_md_content, blog_md_content, home_md_content, html, llms_content, md, not_found,
-    wants_markdown, xml_content,
-};
+use crate::http::{html, md, not_found, wants_markdown, xml_content};
 use crate::pages::{
-    blog::{article::article, blog},
-    home::home,
+    blog::{
+        article::{article, article_md_content},
+        blog, blog_md_content,
+    },
+    home::{home, home_md_content},
+    llms::llms_content,
 };
 use axum::{
     Router,
@@ -18,18 +19,25 @@ async fn llms_handler() -> Result<Response, StatusCode> {
     Ok(md(llms_content().await?))
 }
 
+async fn html_page(page: Result<String, StatusCode>) -> Result<Response, StatusCode> {
+    match page {
+        Err(StatusCode::NOT_FOUND) => not_found().await,
+        page => Ok(html(page?)),
+    }
+}
+
 async fn home_handler(uri: Uri, headers: HeaderMap) -> Result<Response, StatusCode> {
     if wants_markdown(&headers) {
         return home_md().await;
     }
-    Ok(html(home(uri.path()).await?))
+    html_page(home(uri.path()).await).await
 }
 
 async fn blog_handler(uri: Uri, headers: HeaderMap) -> Result<Response, StatusCode> {
     if wants_markdown(&headers) {
         return blog_md().await;
     }
-    Ok(html(blog(uri.path()).await?))
+    html_page(blog(uri.path()).await).await
 }
 
 async fn xml_handler(uri: Uri) -> Result<Response, StatusCode> {
@@ -56,10 +64,7 @@ async fn article_handler(
     if as_md {
         return Ok(md(article_md_content(bare).await?));
     }
-    match article(uri.path(), &slug).await {
-        Err(StatusCode::NOT_FOUND) => not_found().await,
-        page => Ok(html(page?)),
-    }
+    html_page(article(uri.path(), &slug).await).await
 }
 
 pub fn page_routes() -> Router {

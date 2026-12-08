@@ -21,7 +21,6 @@ COPY --chown=nonroot:nonroot src/static ./src/static
 
 USER nonroot
 ENV PORT=8080 \
-    RUST_LOG=info \
-    RUST_BACKTRACE=1
+    RUST_LOG=info
 EXPOSE 8080
 ENTRYPOINT ["/app/ap"]

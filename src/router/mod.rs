@@ -6,7 +6,8 @@ use axum::{Router, http::Uri, response::Redirect, routing::get};
 
 async fn lang_redirect(uri: Uri) -> Redirect {
     let path = uri.path().splitn(3, '/').nth(2).unwrap_or_default();
-    Redirect::permanent(&format!("/{}", path.trim_start_matches(['/', '\\'])))
+    let query = uri.query().map_or_default(|q| format!("?{q}"));
+    Redirect::permanent(&format!("/{}{query}", path.trim_start_matches(['/', '\\'])))
 }
 
 pub fn router() -> Router {

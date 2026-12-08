@@ -1,9 +1,12 @@
+use crate::http::AP_BASE_URL;
 use axum::http::StatusCode;
 use chrono::{Datelike, NaiveDate, NaiveDateTime, Utc};
 use minijinja::{Environment, context, value::Serde};
 use serde::Serialize;
 use std::{env, sync::LazyLock};
 use tracing::error;
+
+pub const SITE_NAME: &str = "Aprograma";
 
 static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
     let mut env = Environment::new();
@@ -23,7 +26,8 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
     }
 
     for (key, value) in [
-        ("AP_BASE_URL", env::var("AP_BASE_URL").unwrap_or_default()),
+        ("AP_BASE_URL", AP_BASE_URL.to_string()),
+        ("site_name", SITE_NAME.to_string()),
         (
             "google_verification",
             env::var("GOOGLE_VERIFICATION").unwrap_or_default(),
@@ -43,6 +47,10 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
 
     env
 });
+
+pub fn load_templates() {
+    LazyLock::force(&ENV);
+}
 
 pub fn render<T: Serialize>(name: &str, current_path: &str, data: T) -> Result<String, StatusCode> {
     ENV.get_template(name)

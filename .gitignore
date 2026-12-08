@@ -5,7 +5,4 @@
 !.vscode/extensions.json
 .idea
 /target
-node_modules
-package-lock.json
-package.json
 .env

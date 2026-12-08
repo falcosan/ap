@@ -14,7 +14,8 @@
 {% set img_alt = article.file.alt or ('Image for ' ~ title|lower) %}
 {% endif %}
 
-{% set schema = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": title, "datePublished": article.date[:10], "keywords": categories} %}
+{% set schema = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": title, "keywords": categories} %}
+{% if article.date %}{% set schema = dict(schema, datePublished=article.date[:10]) %}{% endif %}
 {% if image %}{% set schema = dict(schema, image=image) %}{% endif %}
 {% if article.author %}{% set schema = dict(schema, author={"@type": "Person", "name": article.author}) %}{% endif %}
 
@@ -41,11 +42,15 @@
 {% endblock %}
 
 {% block main %}
+{% if article.date %}
 <time datetime="{{ article.date }}">{{ article.date|date_format }}</time>
+{% endif %}
 <h1>{{ title }}</h1>
 {% if image %}
 <img src="{{ image }}" alt="{{ img_alt }}" width="720" height="450" fetchpriority="high">
 {% endif %}
-<h2>{{ description }}</h2>
+{% if article.intro %}
+<h2>{{ article.intro }}</h2>
+{% endif %}
 <article>{{ article.long_text|safe }}</article>
 {% endblock %}

@@ -17,6 +17,7 @@ A simple web application built in Rust using [Axum](https://github.com/tokio-rs/
   - **Home**: [src/pages/home/mod.rs](src/pages/home/mod.rs) and its template [src/pages/home/index.jinja](src/pages/home/index.jinja).
   - **Blog**: [src/pages/blog/mod.rs](src/pages/blog/mod.rs) with the article submodule [src/pages/blog/article/mod.rs](src/pages/blog/article/mod.rs) and template [src/pages/blog/article/index.jinja](src/pages/blog/article/index.jinja).
   - **Fallback**: [src/pages/fallback/mod.rs](src/pages/fallback/mod.rs) and its template [src/pages/fallback/index.jinja](src/pages/fallback/index.jinja).
+  - **LLMs**: [src/pages/llms/mod.rs](src/pages/llms/mod.rs) builds `/llms.txt`, linking the Markdown versions of the home page and every article.
 - **src/layout/**: Contains the main layout template: [src/layout/index.jinja](src/layout/index.jinja).
 - **src/router/**: Implements routing logic:
   - **Page Routes**: [src/router/page_routes.rs](src/router/page_routes.rs)

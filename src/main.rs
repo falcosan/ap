@@ -5,8 +5,7 @@ use std::{
     net::Ipv4Addr,
 };
 use tokio::{net::TcpListener, signal};
-use tower_http::{compression::CompressionLayer, normalize_path::NormalizePathLayer};
-use tower_layer::Layer;
+use tower_http::{compression::CompressionLayer, normalize_path::NormalizePath};
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
@@ -17,6 +16,7 @@ mod pages {
     pub mod blog;
     pub mod fallback;
     pub mod home;
+    pub mod llms;
 }
 
 #[tokio::main]
@@ -29,11 +29,9 @@ async fn main() {
         .init();
 
     http::load_config();
+    environment::load_templates();
 
-    let port = env::var("PORT")
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(8000);
+    let port = env::var("PORT").map_or(8000, |p| p.parse().expect("PORT is not a valid port"));
 
     let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port))
         .await
@@ -41,10 +39,9 @@ async fn main() {
 
     info!("Listening on {}", listener.local_addr().unwrap());
 
-    let app = ServiceExt::<Request>::into_make_service(
-        NormalizePathLayer::trim_trailing_slash()
-            .layer(router::router().layer(CompressionLayer::new())),
-    );
+    let app = ServiceExt::<Request>::into_make_service(NormalizePath::trim_trailing_slash(
+        router::router().layer(CompressionLayer::new()),
+    ));
 
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
